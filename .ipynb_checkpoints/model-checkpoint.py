@@ -1,0 +1,90 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "9aeff08e-d4a7-48b5-9fd3-200cf03fcd9e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import pdfplumber\n",
+    "import pandas as pd\n",
+    "\n",
+    "from sklearn.feature_extraction.text import TfidfVectorizer\n",
+    "from sklearn.metrics.pairwise import cosine_similarity\n",
+    "\n",
+    "skills_df = pd.read_csv(\"skills.csv\")\n",
+    "SKILLS = skills_df[\"skill\"].tolist()\n",
+    "\n",
+    "\n",
+    "def extract_text(pdf_file):\n",
+    "\n",
+    "    text = \"\"\n",
+    "\n",
+    "    with pdfplumber.open(pdf_file) as pdf:\n",
+    "\n",
+    "        for page in pdf.pages:\n",
+    "\n",
+    "            page_text = page.extract_text()\n",
+    "\n",
+    "            if page_text:\n",
+    "                text += page_text + \" \"\n",
+    "\n",
+    "    return text\n",
+    "\n",
+    "\n",
+    "def extract_skills(text):\n",
+    "\n",
+    "    text = text.lower()\n",
+    "\n",
+    "    found_skills = []\n",
+    "\n",
+    "    for skill in SKILLS:\n",
+    "\n",
+    "        if skill.lower() in text:\n",
+    "            found_skills.append(skill)\n",
+    "\n",
+    "    return list(set(found_skills))\n",
+    "\n",
+    "\n",
+    "def calculate_match(resume_text, job_description):\n",
+    "\n",
+    "    documents = [resume_text, job_description]\n",
+    "\n",
+    "    tfidf = TfidfVectorizer()\n",
+    "\n",
+    "    matrix = tfidf.fit_transform(documents)\n",
+    "\n",
+    "    similarity = cosine_similarity(\n",
+    "        matrix[0:1],\n",
+    "        matrix[1:2]\n",
+    "    )\n",
+    "\n",
+    "    score = round(similarity[0][0] * 100, 2)\n",
+    "\n",
+    "    return score"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.11.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
